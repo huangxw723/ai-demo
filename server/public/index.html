@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI海龟汤与高富帅失踪的故事</title>
+    <style>
+      :root {
+        --bg: #0b1020;
+        --panel: rgba(255, 255, 255, 0.06);
+        --text: rgba(255, 255, 255, 0.92);
+        --muted: rgba(255, 255, 255, 0.68);
+        --border: rgba(255, 255, 255, 0.12);
+        --accent: #7c5cff;
+        --danger: #ff4d6d;
+        --shadow: 0 10px 35px rgba(0, 0, 0, 0.35);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--text);
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "PingFang SC", "Microsoft YaHei",
+          Arial, "Noto Sans CJK SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+        background: radial-gradient(1200px 700px at 20% 20%, rgba(124, 92, 255, 0.35), transparent 60%),
+          radial-gradient(1000px 700px at 50% 90%, rgba(255, 77, 109, 0.16), transparent 60%), var(--bg);
+        min-height: 100vh;
+      }
+      .wrap {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 28px 18px 32px;
+      }
+      header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+      .title {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 240px;
+      }
+      .title h1 {
+        font-size: 20px;
+        margin: 0;
+        letter-spacing: 0.4px;
+      }
+      .title p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.45;
+      }
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+      }
+      button {
+        border: 1px solid var(--border);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.06));
+        color: var(--text);
+        padding: 10px 12px;
+        border-radius: 12px;
+        cursor: pointer;
+        box-shadow: var(--shadow);
+        font-weight: 600;
+        font-size: 13px;
+      }
+      button.primary {
+        border-color: rgba(124, 92, 255, 0.35);
+        background: linear-gradient(180deg, rgba(124, 92, 255, 0.35), rgba(124, 92, 255, 0.16));
+      }
+      button.danger {
+        border-color: rgba(255, 77, 109, 0.35);
+        background: linear-gradient(180deg, rgba(255, 77, 109, 0.28), rgba(255, 77, 109, 0.12));
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 10px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 999px;
+        color: rgba(255, 255, 255, 0.82);
+        font-size: 12px;
+        background: rgba(0, 0, 0, 0.10);
+      }
+      .pill.rule {
+        border-color: rgba(255, 77, 109, 0.30);
+        background: rgba(255, 77, 109, 0.12);
+        color: rgba(255, 255, 255, 0.90);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 14px;
+      }
+      @media (max-width: 860px) {
+        header {
+          flex-direction: column;
+        }
+        .actions {
+          justify-content: flex-start;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .card {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.05));
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+      .card .hd {
+        padding: 12px 14px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .card .hd .label {
+        font-weight: 800;
+        letter-spacing: 0.3px;
+        font-size: 13px;
+      }
+      .card .bd {
+        padding: 14px;
+      }
+      .story {
+        font-size: 14px;
+        line-height: 1.7;
+        color: rgba(255, 255, 255, 0.88);
+        white-space: pre-wrap;
+      }
+      .chat {
+        height: 460px;
+        overflow: auto;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .msg {
+        max-width: 92%;
+        padding: 10px 12px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        background: rgba(255, 255, 255, 0.06);
+        line-height: 1.6;
+        font-size: 14px;
+        white-space: pre-wrap;
+      }
+      .msg.user {
+        align-self: flex-end;
+        border-color: rgba(124, 92, 255, 0.24);
+        background: rgba(124, 92, 255, 0.12);
+      }
+      .msg.ai {
+        align-self: flex-start;
+        border-color: rgba(46, 229, 157, 0.22);
+        background: rgba(46, 229, 157, 0.10);
+      }
+      .composer {
+        display: flex;
+        gap: 10px;
+        padding: 12px 14px;
+        border-top: 1px solid rgba(255, 255, 255, 0.10);
+        background: rgba(0, 0, 0, 0.12);
+      }
+      textarea {
+        width: 100%;
+        resize: none;
+        min-height: 44px;
+        max-height: 120px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(0, 0, 0, 0.20);
+        color: var(--text);
+        outline: none;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="title">
+          <h1>AI海龟汤与高富帅失踪的故事</h1>
+          <p>
+            玩法：你不断提问推理真相，主持人只回答 <span class="pill">是</span> / <span class="pill">否</span> /
+            <span class="pill">无关</span>。
+            <span class="pill rule">规则：游戏限时3分钟</span>
+          </p>
+        </div>
+        <div class="actions">
+          <span class="pill" id="gameIdPill">gameId: -</span>
+          <button class="primary" id="newGameBtn">新开一局</button>
+          <button id="showSolutionBtn" disabled>查看汤底</button>
+          <button class="danger" id="clearBtn">清空本地</button>
+        </div>
+      </header>
+
+      <div class="grid">
+        <div class="card">
+          <div class="hd">
+            <div class="label">对话</div>
+            <div style="color: var(--muted); font-size: 12px">建议用可回答“是/否”的封闭问题</div>
+          </div>
+          <div class="chat" id="chat"></div>
+          <div class="composer">
+            <textarea id="question" placeholder="输入你的问题，比如：他是在打嗝吗？（Shift+Enter换行）"></textarea>
+            <button id="sendBtn" class="primary" style="min-width: 84px" disabled>发送</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hd">
+            <div class="label">汤面</div>
+            <div style="color: var(--muted); font-size: 12px">模式：自动（有AI配置则用AI，否则内置题库）</div>
+          </div>
+          <div class="bd">
+            <div class="story" id="story">点击“新开一局”开始。</div>
+          </div>
+          <div class="hd">
+            <div class="label">汤底</div>
+            <div style="color: var(--muted); font-size: 12px">只有你点“查看汤底”才会显示</div>
+          </div>
+          <div class="bd">
+            <div class="story" id="solution">（未显示）</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const el = (id) => document.getElementById(id);
+      const chatEl = el("chat");
+      const storyEl = el("story");
+      const solutionEl = el("solution");
+      const sendBtn = el("sendBtn");
+      const questionEl = el("question");
+      const newGameBtn = el("newGameBtn");
+      const showSolutionBtn = el("showSolutionBtn");
+      const clearBtn = el("clearBtn");
+      const gameIdPill = el("gameIdPill");
+
+      const LS_KEY = "turtle_soup_state_v1";
+      let state = { gameId: null, story: "", history: [] };
+
+      function pushMsg(role, content) {
+        const div = document.createElement("div");
+        div.className = `msg ${role}`;
+        div.textContent = content;
+        chatEl.appendChild(div);
+        chatEl.scrollTop = chatEl.scrollHeight;
+      }
+
+      function renderAll() {
+        gameIdPill.textContent = `gameId: ${state.gameId || "-"}`;
+        storyEl.textContent = state.story || "点击“新开一局”开始。";
+        chatEl.innerHTML = "";
+        if (!state.gameId) pushMsg("ai", "还没有开始。点击右上角“新开一局”。");
+        for (const m of state.history) pushMsg(m.role === "user" ? "user" : "ai", m.content);
+        sendBtn.disabled = !state.gameId;
+        showSolutionBtn.disabled = !state.gameId;
+      }
+
+      function save() {
+        localStorage.setItem(LS_KEY, JSON.stringify(state));
+      }
+
+      function load() {
+        try {
+          const raw = localStorage.getItem(LS_KEY);
+          if (!raw) return;
+          const obj = JSON.parse(raw);
+          if (obj && typeof obj === "object") state = { ...state, ...obj };
+        } catch {}
+      }
+
+      async function api(path, options) {
+        const res = await fetch(path, options);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `${res.status} ${res.statusText}`);
+        return data;
+      }
+
+      async function newGame() {
+        solutionEl.textContent = "（未显示）";
+        newGameBtn.disabled = true;
+        sendBtn.disabled = true;
+        showSolutionBtn.disabled = true;
+        try {
+          const data = await api("/api/game/new", { method: "POST" });
+          state = { gameId: data.gameId, story: data.story, history: [] };
+          save();
+          renderAll();
+        } finally {
+          newGameBtn.disabled = false;
+          sendBtn.disabled = !state.gameId;
+          showSolutionBtn.disabled = !state.gameId;
+        }
+      }
+
+      async function sendQuestion() {
+        const q = questionEl.value.trim();
+        if (!q || !state.gameId) return;
+        questionEl.value = "";
+        pushMsg("user", q);
+        sendBtn.disabled = true;
+        try {
+          const data = await api("/api/game/ask", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ gameId: state.gameId, question: q })
+          });
+          state.history = data.history || [];
+          save();
+          pushMsg("ai", data.answer);
+        } finally {
+          sendBtn.disabled = !state.gameId;
+        }
+      }
+
+      async function showSolution() {
+        if (!state.gameId) return;
+        showSolutionBtn.disabled = true;
+        try {
+          const data = await api(`/api/game/solution?gameId=${encodeURIComponent(state.gameId)}`);
+          solutionEl.textContent = data.solution || "（空）";
+        } finally {
+          showSolutionBtn.disabled = !state.gameId;
+        }
+      }
+
+      function clearLocal() {
+        localStorage.removeItem(LS_KEY);
+        state = { gameId: null, story: "", history: [] };
+        solutionEl.textContent = "（未显示）";
+        renderAll();
+      }
+
+      newGameBtn.addEventListener("click", newGame);
+      sendBtn.addEventListener("click", sendQuestion);
+      showSolutionBtn.addEventListener("click", showSolution);
+      clearBtn.addEventListener("click", clearLocal);
+      questionEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          sendQuestion();
+        }
+      });
+
+      load();
+      renderAll();
+    </script>
+  </body>
+</html>
+
